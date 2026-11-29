@@ -280,8 +280,19 @@
             \item []$dz$ - rozdíl v ose \texttt{z} mezi koncovými body
         \end{itemize}
 
-        % řešit velikost kružnice dle výšky v z????
+        \begin{figure}[!ht]
+            \centering
+            \includegraphics[width=0.9\linewidth]{obrazky/graf_robota.pdf}
+            \caption{Vykreslení bezpečného prostoru kolem deltabotu}
+            \label{fig:elipsy}
+        \end{figure}
+
         % prohození výpočtu elips pro nižší koncový bod
+        Jelikož výpočet platí od koncového bodu nahoru, je třeba počítat
+        bezpečnou oblast okolo koncového bodu, který je v prostoru níže.
+        Na obrázku (\ref{fig:elipsy}) je vidět, že~koncový bod druhého
+        deltabotu je níž, a proto se prostor počítá okolo něj.
+        % řešit velikost kružnice dle výšky v z????
 
 
         %\newpage
