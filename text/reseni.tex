@@ -7,37 +7,37 @@
 %\chapter{Teoretická část studentské práce}
 
 \chapter{Metody detekce kolizí pohybu}
-    Pohyb dvou robotů ve stejném pracovním prostoru je náročný z důvodu,
+    Pohyb dvou robotů ve stejném pracovním prostoru je náročný tím,
     že do sebe mohou narazit. Ve většině případů se tento problém řeší tím,
     že se roboti umístí dost daleko od sebe, a tedy jejich pracovní oblasti
     se neprotínají. Mohou však existovat důvody, proč je potřeba, aby roboti
     byli ve stejném prostoru třeba z důvodu jejich kooperace nebo prostorové
     náročnosti.
 
-    Testování teorie je provedeno pomocí Matlabu. Základ pro výpočet polohy robota vytvořil
+    Výpočet byl proveden v prostředí Matlab. Základ pro výpočet polohy robota vytvořil
     Ondřej Dušek \cite{dusek}. Jeho práce se zabývala výpočtem přímé i inverzní kinematiky 
-    pro vytvořenou konstrukci robota. Tyto matematické výpočty jsou použity jako základ
+    vytvořené konstrukce robota. Tyto matematické výpočty byly použity jako základ
     vykreslení, ale skript bylo třeba upravit.
 
-    První nejvýraznější úpravou je možnost translace a rotace robota v prostoru. S touto
+    První výraznou úpravou je možnost translace a rotace robota v prostoru. S touto
     změnou souvisí i úprava toho, aby opakované volání funkce nekreslilo dva různé obrázky,
     ale pouze jeden. Díky těmto úpravám lze vykreslit dva roboty vedle sebe.
 
-    Vhodné pro uživatele bylo přidání ovládacích prvků ve vykreslení, aby se skript 
-    nespouštěl opakovaně a změna pozice robota se nehledala složitě v kódu. Proto
-    bylo třeba zabránit vykreslení nekorektní pozice. Původní skript pro vykreslení pouze
-    vracel varování o nekorektní pozici. Tohoto varování lze využít a zabránit nesmyslné
-    pozici robota.
+    Pro zjednodušení ovládání byly do vykreslování přidány ovládací prvky, aby se skript
+    nemusel spouštět opakovaně a poloha robota se neměnila přímo v kódu. Proto
+    bylo také nutné zabránit vykreslení nekorektní pozice. Původní skript při vykreslení
+    pouze zobrazoval upozornění o nekorektní pozici. Toto upozornění lze využít k tomu,
+    aby se robot nedostal do nesmyslné pozice.
 
-    Poslední úpravou pak je samotné zobrazování detekce vzniku kolizí robotů.
+    Poslední úpravou je samotné zobrazování detekce vzniku kolize robotů.
 
     
     % řešit natočení robota vůči druhému
     \section{Vzájemné postavení robotů}
         Prvním problémem, nad kterým je potřeba uvažovat, je vzájemné postavení deltabotů 
-        vedle sebe. Jelikož práce navazuje na předchozí znalosti, je v této 
-        práci pro lepší představu použit stejný model robotického systému, jako
-        navrhl Oliver Drga \cite{drga}, a ve výchozím skriptu byl již nastaven.
+        vedle sebe. Jelikož tato práce navazuje na předchozí poznatky, je pro lepší
+        představu použit stejný model robotického systému, jaký navrhl Oliver Drga
+        \cite{drga}; ve výchozím skriptu byl již nastaven.
         
         \begin{figure}[!ht]
             \centering
@@ -46,11 +46,11 @@
             \label{fig:boti_v_prostoru}
         \end{figure}
 
-        Z konstrukce vyplývá, díky omezení pohybu použitých kloubů a konstrukce rámu, 
-        jediná možná pozice těchto dvou robotů tak, aby mohli zasahovat do stejného
-        pracovního prostoru. Jeden robot musí být otočený o $180^\circ$. Při předpokladu, 
-        že budou roboti vůči sobě posunutí na ose \texttt{x}, tak pohyblivé osy ležící na 
-        ose \texttt{x} budou směřovat od sebe (od středu uspořádaných robotů), jak lze 
+        Z omezení pohybu použitých kloubů a z konstrukce rámu vyplývá, že jedinou
+        možnou pozicí těchto dvou robotů, při které mohou zasahovat do stejného
+        pracovního prostoru, je otočení jednoho robota o $180^\circ$. Pokud jsou roboti 
+        vůči sobě posunutí na ose \texttt{x}, pohyblivé osy ležící na
+        ose \texttt{x} budou směřovat od sebe (od středu uspořádaných robotů), jak lze
         vidět na obrázku \ref{fig:boti_v_prostoru}.
 
         Roboti musí být tedy v rozumné vzdálenosti od sebe. V práci je použit posun středu
@@ -72,16 +72,16 @@
             \label{fig:vkb_ok}
         \end{figure}
 
-        Sledováním vzdálenosti koncových bodů vznikne okolo koncového bodu oblast 
+        Sledováním vzdálenosti koncových bodů vznikne kolem koncového bodu oblast
         odpovídající kouli, do které se nesmí dostat koncový bod druhého deltabotu.
         Tato oblast nezohledňuje konstrukci deltabota a jeho spojnice pohyblivých os 
         s koncovým bodem. Proto se jednoduché sledování vzdálenosti v podstatě nedá použít.
 
-    \subsection{Elipsa okolo koncového bodu}
-        Lepším řešením je vytvořit okolo koncového bodu oblast, která bude zahrnovat právě 
+    \subsection{Elipsa kolem koncového bodu}
+        Lepším řešením je vytvořit kolem koncového bodu oblast, která bude zahrnovat také
         i konstrukci. Pro pohled na rovinu \texttt{xy}, která je rovnoběžná se základnou 
-        deltabota i efektorem, je výhodné použití elipsy. Pozice koncového bodu druhého 
-        deltabota nacházející se na elipse a blíže nejsou povoleny.
+        deltabota i efektorem, je výhodné použití elipsy. Pozice koncového bodu druhého
+        deltabota, nacházející se na elipse nebo uvnitř ní, nejsou povoleny.
         
         Koncový bod deltabota leží na jedné poloose elipsy. Díky tomu lze snadno určit 
         povolené přiblížení koncových bodů na ose \texttt{x}, na které oba deltaboti leží. 
@@ -90,7 +90,7 @@
         obou efektorů, výsledná vzdálenost musí být minimálně \texttt{100 mm}. 
         % možná bude chtít upravit
 
-        Aby se zajistilo vyhnutí spojnic konstrukce, musí být elipsa širší v ose kolmé na
+        Aby se zabránilo kolizi spojnic konstrukce, musí být elipsa širší v ose kolmé na
         osu, na které leží oba deltaboti, tedy na ose \texttt{y}. Pokud základnu deltabota
         rovněž zjednodušíme na kruh (kružnice opsaná), lze pro určení poloosy \texttt{b}
         využít jeho poloměr s přidanou rezervou. Pokud je poloměr kruhu základny 
@@ -100,7 +100,7 @@
         Zároveň je nutné určit polohu středu elipsy. Pokud se koncový bod nachází v~poloze
         \texttt{[0, 0] mm} v rovině \texttt{xy}, lze elipsu zjednodušit na kružnici, tedy 
         poloosy budou stejné. Víme tedy, že poloměr odpovídá poloose \texttt{b}, a tedy
-        pro kružnici i poloose \texttt{a}. Koncový bod je posunut od středu pouze v 
+        i poloosa \texttt{a} bude stejná. Koncový bod je posunut od středu pouze v
         souřadnici \texttt{x}. Ostatní souřadnice jsou rovny souřadnicím koncového bodu. 
         Střed v ose \texttt{x} tedy určíme:
 
@@ -234,15 +234,15 @@
             \label{eq:vzdalenost_jezdcu}
         \end{equation}
         Z těchto hodnot lze již dopočítat jednotlivé souřadnice těžiště. Pro souřadnici
-        \texttt{x} je výpočet následovný:
+        \texttt{x} je výpočet následující:
         \begin{equation}
             T_x = \frac{S_{x1}\ l_1 + S_{x2}\ l_2 + S_{x3}\ l_3}{l_1 + l_2 + l_3}
             \label{eq:teziste_x}
         \end{equation}
 
         % jednotkove vektory
-        Z vypočítaného těžiště a polohy koncového bodu je třeba určit změnu v 
-        jednotlivých osách. Proto nejdříve určíme rozdíl souřadnice koncového bodu od 
+        Z vypočítaného těžiště a polohy koncového bodu je třeba určit změnu v
+        jednotlivých osách. Proto nejprve určíme rozdíl souřadnice koncového bodu od
         souřadnice těžiště. Pro výpočet, jak se elipsa mění na základě výšky, je třeba
         určit krok, s jakým se bude měnit. Proto lze využít výpočet jednotkových vektorů.
         Tedy jednotlivé směrnice je třeba vydělit vzdáleností těžiště od koncového bodu.
@@ -289,7 +289,7 @@
 
         % prohození výpočtu elips pro nižší koncový bod
         Jelikož výpočet platí od koncového bodu nahoru, je třeba počítat
-        bezpečnou oblast okolo koncového bodu, který je v prostoru níže.
+        bezpečnou oblast kolem koncového bodu, který je v prostoru níže.
         Na obrázku (\ref{fig:elipsy}) je vidět, že~koncový bod druhého
         deltabotu je níž, a proto se prostor počítá okolo něj.
         % řešit velikost kružnice dle výšky v z????
@@ -318,22 +318,22 @@
     Automation Studio 6. V rámci konfigurace je tedy nutné vybrat nové PLC X20EM0613.
     
     % Základní změny v projektu v důsledku změny PLC
-    První změnou, které nové PLC přináší, je rychlejší takt procesoru. Při vybrání časování
+    První změnou, kterou nové PLC přináší, je rychlejší takt procesoru. Při vybrání časování
     podle rozhraní EPL/X2X - IF3 dostaneme poloviční čas systémového tiku, a proto si
-    můžeme dovolit dvakrát rychlejší vykonávání cyklických úloh. Nejrychlejší cyklická úloha
+    můžeme povolit dvakrát rychlejší vykonávání cyklických úloh. Nejrychlejší cyklická úloha
     se tedy vykonává s periodou \texttt{2 ms}.
 
     \section{Nové HMI}
     % HMI template
     Jednou výhodou nového Automation Studia 6 je možnost využití šablony při vytváření 
     obrazovky na panel HMI. Díky tomu je již vytvořené rozložení stránek, které obsahuje 
-    hlavičku s logem, panel s tlačítky pro přepínání zobrazené stránky a samotný obsah 
-    jednotlivých stránek. Navíc obsahuje tlačítko pro změnu a přihlášení uživatele.
+    hlavičku s logem, panel s tlačítky pro přepínání zobrazené stránky a samotný obsah
+    jednotlivých stránek. Navíc obsahuje tlačítko pro změnu uživatele a přihlášení.
     Pro účely funkčnosti, která odpovídá stavu popsanému v mé bakalářské práci, je 
     dostačující pouze jedna stránka obrazovky. Potřebné prvky jsou numerické ukazatele
     pro polohu \texttt{X}, \texttt{Y}, \texttt{Z} v prostoru a \texttt{U}, \texttt{V}, 
-    \texttt{W} pro polohu jednotlivých os, menu pro výběr pohybového programu a tlačítka
-    a signalizace pro vykonávání pohybu.
+    \texttt{W} pro polohu jednotlivých os, menu pro výběr pohybového programu,
+    tlačítka a signalizace pro řízení pohybu.
       
     \begin{figure}[!ht]
         \centering
@@ -348,36 +348,36 @@
     pohybového programu a tlačítka spuštění pohybu, reset chyb a tlačítko pro návrat 
     do bezpečné polohy. Pro návrat do bezpečné polohy je nutné zmáčknout 
     tlačítko s ikonou prstu a následně spustit pohyb. Pro~pohyb podle vybraného programu
-    je nutné pak tlačítko s ikonou prstu manuálně deaktivovat. Obrazovka HMI je vidět na 
+    je nutné tlačítko s ikonou prstu manuálně deaktivovat. Obrazovka HMI je vidět na
     obrázku \ref{fig:hmi}.
 
     % nový firmware pro displej
     Z důvodu použití nového HMI a prvků v něm bylo třeba nahrát nový firmware do displeje
     reálného robota. Pro aktualizaci stačilo stáhnout obraz v Tools -> Upgrades -> Linux 
-    Images -> PPT 50. Soubory se daly na USB flash disk, který se přímo zapojí do displeje.
+    Images -> PPT 50. Soubory stačí uložit na USB flash disk, který se přímo zapojí do displeje.
     Na servisní obrazovce displeje se pak zvolí aktualizace firmwaru.
 
     % Toto smazat podle toho jak se to vyvine v budoucnu XD
     Nové HMI rovněž ve výchozím nastavení používá protokol HTTPS. U HTTPS existují dvě
-    možnosti, certifikát s vlastním podpisem a platná konfigurace SSL. Pro jednoduchost
+    možnosti: certifikát s vlastním podpisem nebo platná konfigurace SSL. Pro jednoduchost
     a kompatibilitu s předchozím nastavením displeje je nastavení přepnuto na protokol
     HTTP.  
 
     \section{Zabezpečení komunikace}
     % zabezpečení připojení
     Automation Studio 6 již ve výchozím nastavení používá zabezpečenou komunikaci. 
-    Pro vytvořený panel HMI a i pro mappCockpit je potřeba tedy přihlášení, nebo povolit
-    anonymní přihlášení. Proto byl vytvořen uživatel \textbf{vut} s heslem \textbf{1234}. 
+    Pro vytvořený panel HMI i pro mappCockpit je nutné se přihlásit nebo povolit
+    anonymní přihlášení. Proto byl vytvořen uživatel \textbf{vut} s heslem \textbf{1234}.
     Přihlášení k vlastnímu vytvořenému HMI lze nastavit automaticky po spuštění. Pro 
-    ovládání přes mappCockpit je přihlášení nutné. Toto přihlášení se pak také používá 
-    při propojení virtuálního PLC a 3D simulace přes OPC UA.
+    ovládání přes mappCockpit je přihlášení nutné. Toto přihlášení se pak také používá
+    při propojení virtuálního PLC se 3D simulátorem přes OPC UA.
 
     \section{Obtíže VYMYSLET LEPŠÍ NÁZEV}
     % Zmena systemova cesty k gcode pro simulaci
     Pro simulované PLC na počítači vznikla v rámci ochrany přístupu souborového systému
-    odlišnost ve způsobu čtení programů pohybu uložených na úložišti počítače. Dle 
+    odlišnost ve způsobu čtení pohybových programů uložených na úložišti počítače. Podle
     nových pravidel nemůže virtuální PLC přímo přistupovat k souborům počítače. Programy
-    pohybu tedy musí být v umístění vzniklého virtuálního PLC.
+    pohybu se proto musí nacházet v prostředí vzniklého virtuálního PLC.
     Cesta uložených programů se pak řídí touto strukturou:
     \begin{lstlisting}
     <disk>:\<cesta_k_projektu_plc>\Temp\Simulation\...
@@ -390,11 +390,11 @@
 %    \end{lstlisting}
 
     % Problem s verzí automation runtime a občané nenahrání programu
-    Během nastavování programu PLC se objevil problém. Aktuální verze v době vytváření
-    projektu Automation Runtime 6.8 obsahuje chybu, díky které se po startu programu
-    správně nespustí pohybový model Deltabotu. Proto se musí použít starší verze 
-    Automation Runtime 6.7. O chybě v novější verzi vývojáři vědí a v následující verzi 
-    má být opravena.
+    Během nastavování programu PLC se objevil problém. Verze Automation Runtime 6.8,
+    kterou jsme použili při vytváření projektu, obsahuje chybu, kvůli níž se po spuštění
+    programu neuvádí pohybový model Deltabotu do správného stavu. Proto je nutné použít
+    starší verzi Automation Runtime 6.7. Vývojáři o chybě vědí a mají ji opravit
+    v následující verzi.
 
 
 
@@ -403,32 +403,31 @@
 
 \chapter{Simulované prostředí}
     Důležitou částí semestrální práce je vytvoření simulovaného
-    prostředí pracoviště robotů. Jsou tři hlavní programy, ve kterých 
+    prostředí pracoviště robotů. Existují tři hlavní programy, ve kterých
     lze simulace vytvořit. %Program Scene Viewer, industrialPhysics
     %a Unity 3D.
 
     \subsection*{Scene Viewer}
-        Program Scene Viewer je vytvořený přímo od firmy B\&R, tedy 
-        patří do jednoho kompletního řešení podporovaného přímo
-        vývojáři a nejlépe zdokumentovaným propojením s virtuálním
-        i reálným PLC od této firmy.
+        Program Scene Viewer je vytvořen přímo společností B\&R a patří
+        do kompletního řešení, které je přímo podporováno a nejlépe
+        zdokumentováno pro propojení s virtuálním i reálným PLC této firmy.
     
         Největší výhodou je existence vytvořených modelů robotů,
         které přímo odpovídají modelům v Automation Studiu. Takže
         není nutné zabývat se vytvářením vlastního 3D modelu. 
-        Simulátor komunikuje s PLC pomocí OPC UA, nebo alternativně
+        Simulátor komunikuje s PLC pomocí OPC UA nebo alternativně
         pomocí PVI.
 
         Scene Viewer lze dostat zdarma na stránkách B\&R. Při prvním
         spuštění je třeba vytvořit certifikát, který se uloží
-        na počítači.
+        v počítači.
 
     \subsection*{industrialPhysics}
         Pokročilý program, ve kterém lze vytvořit celé virtuální
         pracoviště, je industrialPhysics od firmy machineering.
         
-        Program lze snadno zařadit do již existujícího ekosystému firmy.
-        Umožňuje vkládat 3D modely, programování robotů, vývoj programů
+        Program lze snadno začlenit do stávajícího ekosystému firmy.
+        Umožňuje importovat 3D modely, programovat roboty, vytvářet programy
         pro PLC a následnou vizualizaci.
         Pro komunikaci s PLC od B\&R je však nutné do programu
         navíc doinstalovat plugin. Komunikaci pak zajišťuje OPC UA.
@@ -446,7 +445,7 @@
         buď balíčky přímo pro jednotlivé výrobce PLC, jako je třeba Siemens, 
         nebo pro univerzální propojení pomocí např. OPC UA a Modbus.
 
-        Pro jednotlivce anebo malé týmy je Unity 3D k dispozici zdarma. Pro využití
-        v průmyslu ve firmě je pak cena asi 383 € (přibližně 9300 Kč).
+        Pro jednotlivce nebo malé týmy je Unity 3D k dispozici zdarma. Pro průmyslové
+        využití ve firmě je cena přibližně 383 € (přibližně 9300 Kč).
     
     \section{Vytvoření simulace}
