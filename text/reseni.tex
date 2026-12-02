@@ -311,6 +311,13 @@
     spojnice k efektoru, je vzdálenost rovna \texttt{1}. Pokud hodnota vzdálenosti je 
     mimo tento interval, prostor spojnici neobsahuje, a tedy je volný.
     
+    \begin{figure}[!ht]
+            \centering
+            \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
+            \caption{Vykreslení kolize bezpečného prostoru kolem deltabotu}
+            \label{fig:kvadranty}
+    \end{figure}
+    
     Směrnici spojnice a normálový vektor roviny určíme jako:
     \begin{equation}
         v = B_{ef} - B_{jzd}
@@ -357,12 +364,13 @@
     pak porovná s prostorem druhého. Pokud prostory obsahují alespoň jeden stejný bod,
     znamená to, že se k sobě moc přiblížili.
 
-    \begin{figure}[!ht]
-            \centering
-            \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
-            \caption{Vykreslení kolize bezpečného prostoru kolem deltabotu}
-            \label{fig:kvadranty}
-    \end{figure}
+    Nevýhodou metody je práce s rozměrnými poli. Minimálně dvě pole musí ukládat operační
+    prostor robotického systému, každý pro jednoho deltabota. Pro Matlab toto omezení není
+    tak výrazné, protože je pro práci s poli optimalizovaný. Problém může nastat na 
+    výpočetní jednotce robotického systému.
+
+    Ve srovnání s předchozí metodou se sice výpočet může zdát jednodušší. Pro samotnou
+    detekci kolize však stačí pouze výpočet jedné elipsy.
     
     % Pokud bude spásný nápad XDD
     % \section{Predikce pohybu}
