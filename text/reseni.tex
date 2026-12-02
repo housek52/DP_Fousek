@@ -282,8 +282,8 @@
 
         \begin{figure}[!ht]
             \centering
-            \includegraphics[width=0.9\linewidth]{obrazky/graf_robota.pdf}
-            \caption{Vykreslení bezpečného prostoru kolem deltabotu}
+            \includegraphics[width=0.9\linewidth]{obrazky/M1.pdf}
+            \caption{Vymezení bezpečného prostoru elipsami kolem deltabotu}
             \label{fig:elipsy}
         \end{figure}
 
@@ -293,17 +293,80 @@
         Na obrázku (\ref{fig:elipsy}) je vidět, že~koncový bod druhého
         deltabotu je níž, a proto se prostor počítá okolo něj.
         % řešit velikost kružnice dle výšky v z????
-
-
+        
         %\newpage
-        
-        
-
         \FloatBarrier
 
     \section{Rozdělení prostoru na kvadranty}
+    Daleko přesnější metodou je rozdělení prostoru na kvadranty. Díky známé pozici 
+    koncového bodu a jednotlivých jezdců os lze určit, která část prostoru je obsazená.
+    Pro výpočet stačí pouze vypočítat prostor obsazený spojnicemi pohyblivých os 
+    a~koncového bodu s bezpečným obalem, protože kolize se základnou deltabotu fyzicky 
+    nemůže nastat a efektor je součástí bezpečného prostoru spojnic.
+    
+    Pro výpočet bezpečného prostoru je třeba znát směrnice spojnic. Směrnicí spojnice
+    je určen normálový vektor roviny kolmé k této spojnici. Pokud rovina prochází
+    bodem polohy jezdce pohyblivé osy, je
+    vypočítaná vzdálenost \texttt{0}. Naopak pro rovinu, která prochází bodem připojení
+    spojnice k efektoru, je vzdálenost rovna \texttt{1}. Pokud hodnota vzdálenosti je 
+    mimo tento interval, prostor spojnici neobsahuje, a tedy je volný.
+    
+    Směrnici spojnice a normálový vektor roviny určíme jako:
+    \begin{equation}
+        v = B_{ef} - B_{jzd}
+        \label{eq:smer_pr}
+    \end{equation}
+    kde: 
+    \begin{itemize}
+        \item []$B_{ef}$ - bod připojení spojnice na efektoru
+        \item []$B_{jzd}$ - bod polohy jezdce
+    \end{itemize}
+    \vspace{1em}
 
-    \section{Predikce pohybu}
+    Výpočet vzdálenosti rovin pak je:
+    \begin{equation}
+        t = \frac{(M-B_{jzd})\cdot v}{||v||^2}
+        \label{eq:vzd_rovin}
+    \end{equation}
+    kde:
+    \begin{itemize}
+        \item []$M$ - bod v mřížce prostoru
+        \item []$B_{jzd}$ - bod polohy jezdce
+        \item []$v$ - normálový vektor rovin
+    \end{itemize}
+    Tím vznikne pro každý bod prostoru hodnota vzdálenosti. Body se stejnou hodnotou tvoří
+    rovinu. Posledním krokem je vypočítání vzdálenosti bodů od spojnice deltabotu. Pro
+    každý bod se tedy vypočítá vzdálenost od přímky:
+    \begin{equation}
+        d = \sqrt{[x-(B_{Xjzd}+t\cdot v_x)]^2+[y-(B_{Yjzd}+t\cdot v_y)]^2+[z-(B_{Zjzd}+t\cdot v_z)]^2}
+    \end{equation}
+    kde:
+    \begin{itemize}
+        \item []$x$, $y$, $z$ - souřadnice bodu, pro který se počítá vzdálenost
+        \item []$B_{Xjzd}$, $B_{Yjzd}$, $B_{Zjzd}$ - souřadnice jezdce
+        \item []$t$ - vzdálenost roviny kolmé ke spojnici
+        \item []$v_x$, $v_y$, $v_z$ - směrnice spojnice konstrukce
+    \end{itemize}
+    Výpočtem $(B+t\cdot v)$ se získá posunutí z pozice jezdce po spojnici. Pokud je 
+    vzdálenost \texttt{d} rovna \texttt{0}, znamená to, že bod na spojnici leží. Pro 
+    bezpečnou ochrannou oblast okolo se dodá práh vzdálenosti od spojnice. V simulaci 
+    byla použita ochranná vrstva o poloměru \texttt{3 cm}.
+
+    Pro detekci kolize robotů se musí vytvořit ochranná oblast kolem všech třech spojnic
+    deltabotu, a zároveň pro oba deltaboty. Prostor oblasti obsazený jedním deltabotem se 
+    pak porovná s prostorem druhého. Pokud prostory obsahují alespoň jeden stejný bod,
+    znamená to, že se k sobě moc přiblížili.
+
+    \begin{figure}[!ht]
+            \centering
+            \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
+            \caption{Vykreslení kolize bezpečného prostoru kolem deltabotu}
+            \label{fig:kvadranty}
+    \end{figure}
+    
+    % Pokud bude spásný nápad XDD
+    % \section{Predikce pohybu}
+    % nebo jiný název
     % \section{Vzdálenost koncových bodů s vektorem pohybu}
 
 
@@ -318,16 +381,16 @@
     Automation Studio 6. V rámci konfigurace je tedy nutné vybrat nové PLC X20EM0613.
     
     % Základní změny v projektu v důsledku změny PLC
-    První změnou, kterou nové PLC přináší, je rychlejší takt procesoru. Při vybrání časování
-    podle rozhraní EPL/X2X - IF3 dostaneme poloviční čas systémového tiku, a proto si
-    můžeme povolit dvakrát rychlejší vykonávání cyklických úloh. Nejrychlejší cyklická úloha
+    První změnou, kterou nové PLC přináší, je rychlejší takt procesoru. Při výběru časování
+    podle rozhraní EPL/X2X - IF3 získáme poloviční dobu systémového tiku, a proto si
+    můžeme povolit dvojnásobnou frekvenci vykonávání cyklických úloh. Nejrychlejší cyklická úloha
     se tedy vykonává s periodou \texttt{2 ms}.
 
     \section{Nové HMI}
     % HMI template
     Jednou výhodou nového Automation Studia 6 je možnost využití šablony při vytváření 
     obrazovky na panel HMI. Díky tomu je již vytvořené rozložení stránek, které obsahuje 
-    hlavičku s logem, panel s tlačítky pro přepínání zobrazené stránky a samotný obsah
+    hlavičku s logem, panel s tlačítky pro přepínání zobrazovaných stránek a samotný obsah
     jednotlivých stránek. Navíc obsahuje tlačítko pro změnu uživatele a přihlášení.
     Pro účely funkčnosti, která odpovídá stavu popsanému v mé bakalářské práci, je 
     dostačující pouze jedna stránka obrazovky. Potřebné prvky jsou numerické ukazatele
@@ -346,9 +409,9 @@
     %uživatel \textbf{vut} a heslo \textbf{1234}. 
     Pro~funkci je důležité menu pro výběr 
     pohybového programu a tlačítka spuštění pohybu, reset chyb a tlačítko pro návrat 
-    do bezpečné polohy. Pro návrat do bezpečné polohy je nutné zmáčknout 
+    do bezpečné polohy. Pro návrat do bezpečné polohy je nutné stisknout 
     tlačítko s ikonou prstu a následně spustit pohyb. Pro~pohyb podle vybraného programu
-    je nutné tlačítko s ikonou prstu manuálně deaktivovat. Obrazovka HMI je vidět na
+    je nutné tlačítko s ikonou prstu ručně deaktivovat. Obrazovka HMI je vidět na
     obrázku \ref{fig:hmi}.
 
     % nový firmware pro displej
