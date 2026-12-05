@@ -33,7 +33,7 @@
 
     
     % řešit natočení robota vůči druhému
-    \section{Vzájemné postavení robotů}
+    \section{Vzájemné postavení robotů} \label{s:postavení}
         Prvním problémem, nad kterým je potřeba uvažovat, je vzájemné postavení deltabotů 
         vedle sebe. Jelikož tato práce navazuje na předchozí poznatky, je pro lepší
         představu použit stejný model robotického systému, jaký navrhl Oliver Drga
@@ -304,21 +304,22 @@
     a~koncového bodu s bezpečným obalem, protože kolize se základnou deltabotu fyzicky 
     nemůže nastat a efektor je součástí bezpečného prostoru spojnic.
     
-    Pro výpočet bezpečného prostoru je třeba znát směrnice spojnic. Směrnicí spojnice
-    je určen normálový vektor roviny kolmé k této spojnici. Pokud rovina prochází
-    bodem polohy jezdce pohyblivé osy, je
-    vypočítaná vzdálenost \texttt{0}. Naopak pro rovinu, která prochází bodem připojení
-    spojnice k efektoru, je vzdálenost rovna \texttt{1}. Pokud hodnota vzdálenosti je 
-    mimo tento interval, prostor spojnici neobsahuje, a tedy je volný.
-    
-    \begin{figure}[!ht]
-            \centering
-            \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
-            \caption{Vykreslení kolize bezpečného prostoru kolem deltabotu}
-            \label{fig:kvadranty}
-    \end{figure}
-    
-    Směrnici spojnice a normálový vektor roviny určíme jako:
+    Pro výpočet bezpečného prostoru je třeba znát směrnice spojnic. 
+    Prostor ramene deltabotu lze proložit rovinami. Obecně rovina je dána rovnicí
+    \begin{equation}
+        ax + by + cz + d = 0
+    \end{equation}
+    kde:
+    \begin{itemize}
+        \item []\texttt{a, b, c} - normálový vektor roviny
+        \item []\texttt{x, y, z} - bod roviny
+        \item []\texttt{d} - posun roviny v prostoru
+    \end{itemize}
+    \vspace{1em}
+
+    Směrnice ramene deltabota je na proložené roviny kolmá, tedy je normálovým vektorem.
+    Ta se vypočítá ze známé pozice koncového bodu a rozměrů efektoru a~známé pozice 
+    pohyblivé osy.
     \begin{equation}
         v = B_{ef} - B_{jzd}
         \label{eq:smer_pr}
@@ -330,17 +331,34 @@
     \end{itemize}
     \vspace{1em}
 
-    Výpočet vzdálenosti rovin pak je:
+    Poslední parametr v obecné rovnici je posunutí v prostoru. Protože je důležitý 
+    prostor pouze mezi pozicí jezdce osy a připojení ramene k efektoru, lze hodnoty
+    vzdálenosti zjednodušit. Vzdálenost roviny procházející bodem pozice jezdce pohyblivé
+    osy je \texttt{0}. Pro bod připojení ramene k efektoru bude hodnota vzdálenosti 
+    \texttt{1}. Výpočet vzdálenosti bodu od roviny procházející jezdcem pak je:
     \begin{equation}
-        t = \frac{(M-B_{jzd})\cdot v}{||v||^2}
+        t = \frac{(M-B_{jzd})\cdot \vec{v}}{||\vec{v}||^2}
         \label{eq:vzd_rovin}
     \end{equation}
     kde:
     \begin{itemize}
         \item []$M$ - bod v mřížce prostoru
         \item []$B_{jzd}$ - bod polohy jezdce
-        \item []$v$ - normálový vektor rovin
+        \item []$\vec{v}$ - normálový vektor rovin
     \end{itemize}
+    \vspace{1em}
+    %je určen normálový vektor roviny kolmé k této spojnici. Pokud rovina prochází
+    %bodem polohy jezdce pohyblivé osy, je
+    %vypočítaná vzdálenost \texttt{0}. Naopak pro rovinu, která prochází bodem připojení
+    %spojnice k efektoru, je vzdálenost rovna \texttt{1}. Pokud hodnota vzdálenosti je 
+    %mimo tento interval, prostor spojnici neobsahuje, a tedy je volný.
+    
+    
+    
+    %Směrnici spojnice a normálový vektor roviny určíme jako:
+    
+
+
     Tím vznikne pro každý bod prostoru hodnota vzdálenosti. Body se stejnou hodnotou tvoří
     rovinu. Posledním krokem je vypočítání vzdálenosti bodů od spojnice deltabotu. Pro
     každý bod se tedy vypočítá vzdálenost od přímky:
@@ -354,10 +372,12 @@
         \item []$t$ - vzdálenost roviny kolmé ke spojnici
         \item []$v_x$, $v_y$, $v_z$ - směrnice spojnice konstrukce
     \end{itemize}
+    \vspace{1em}
     Výpočtem $(B+t\cdot v)$ se získá posunutí z pozice jezdce po spojnici. Pokud je 
     vzdálenost \texttt{d} rovna \texttt{0}, znamená to, že bod na spojnici leží. Pro 
     bezpečnou ochrannou oblast okolo se dodá práh vzdálenosti od spojnice. V simulaci 
-    byla použita ochranná vrstva o poloměru \texttt{3 cm}.
+    byla použita ochranná vrstva o~poloměru \texttt{3 cm}. Tato hodnota je třeba nastavit
+    podle reálného rozměru spojnic deltabotu.
 
     Pro detekci kolize robotů se musí vytvořit ochranná oblast kolem všech třech spojnic
     deltabotu, a zároveň pro oba deltaboty. Prostor oblasti obsazený jedním deltabotem se 
@@ -369,8 +389,15 @@
     tak výrazné, protože je pro práci s poli optimalizovaný. Problém může nastat na 
     výpočetní jednotce robotického systému.
 
-    Ve srovnání s předchozí metodou se sice výpočet může zdát jednodušší. Pro samotnou
+    Ve srovnání s předchozí metodou se sice výpočet může zdát jednodušší. Pro~samotnou
     detekci kolize však stačí pouze výpočet jedné elipsy.
+
+    \begin{figure}[!ht]
+            \centering
+            \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
+            \caption{Vykreslení kolize bezpečného prostoru kolem deltabotu}
+            \label{fig:kvadranty}
+    \end{figure}
     
     % Pokud bude spásný nápad XDD
     % \section{Predikce pohybu}
@@ -443,7 +470,7 @@
     ovládání přes mappCockpit je přihlášení nutné. Toto přihlášení se pak také používá
     při propojení virtuálního PLC se 3D simulátorem přes OPC UA.
 
-    \section{Obtíže VYMYSLET LEPŠÍ NÁZEV}
+    \section{Obtíže VYMYSLET LEPŠÍ NÁZEV} \label{s:prog_ob}
     % Zmena systemova cesty k gcode pro simulaci
     Pro simulované PLC na počítači vznikla v rámci ochrany přístupu souborového systému
     odlišnost ve způsobu čtení pohybových programů uložených na úložišti počítače. Podle
@@ -519,3 +546,66 @@
         využití ve firmě je cena přibližně 383 € (přibližně 9300 Kč).
     
     \section{Vytvoření simulace}
+        Nejbezpečnější a nejrychlejší je tedy pro vytvoření simulace v programu 
+        Scene Viewer. Lze využít připravených modelů robotických systémů a jednoduché 
+        spojení s~PLC pomocí OPC UA. Díky propojení programů Automation Studio a Scene 
+        Viewer lze z robotických systémů v PLC automaticky vytvořit scénu ve 3D.
+
+        \begin{table}[!ht]
+            \centering
+            \begin{tabular}{|c|c|}
+                \hline
+                \multicolumn{2}{|c|}{Střed základny} \\ \hline
+                X & 0 [$mm$] \\ \hline
+                Y & 0 [$mm$] \\ \hline
+                Z & 809,148 [$mm$] \\ \hline
+            \end{tabular}
+            \begin{tabular}{|c|c|}
+                \hline
+                \multicolumn{2}{|c|}{Připojení ramene k základně} \\ \hline
+                Úhel natočení & 0 / 120 / 240 [$^\circ$] \\ \hline
+                Poloměr připojení & 420,36 [$mm$] \\ \hline
+                Posun v ose \texttt{Z} & 0 [$mm$] \\ \hline
+            \end{tabular}
+            \\ \vspace{1em}
+            
+            \begin{tabular}{|c|c|}
+                \hline
+                \multicolumn{2}{|c|}{Parametry ramene} \\ \hline
+                Délka & 500 [$mm$] \\ \hline
+                Offset & -435 [$mm$] \\ \hline
+                Úhle ramene & 45 [$^\circ$] \\ \hline               
+            \end{tabular}
+            \begin{tabular}{|c|c|}
+                \hline
+                \multicolumn{2}{|c|}{Připojení ramene k efektoru} \\ \hline
+                Poloměr připojení & 46,27 [$mm$] \\ \hline
+                Posun v ose \texttt{Z} & 0 [$mm$] \\ \hline
+                ~ & ~ \\ \hline
+            \end{tabular}
+            \begin{tabular}{|c|c|}
+                \hline
+                \multicolumn{2}{|c|}{Nástroj} \\ \hline
+                X & 0 [$mm$] \\ \hline
+                Y & 0 [$mm$] \\ \hline
+                Z & -6 [$mm$] \\ \hline
+            \end{tabular}
+            \caption{Rozměry deltabota}
+            \label{tab:rozmer_db}
+        \end{table}
+        %% Možná bude potřeba doladit pozici základny v Z aby seděla s matlabem
+        V tabulce \ref{tab:rozmer_db} jsou skuteční  rozměry konstrukce pro určení
+        souřadného systému deltabota. Jelikož je použit pro oba deltaboty stejný 
+        mechanický model, lze model prvního robota zkopírovat. 
+        
+        Vzájemnou pozici určuje až konfigurace objektové hierarchie. Do té je potřeba 
+        zadat reference na oba vytvořené deltaboty.
+        Aby simulované prostředí odpovídalo uspořádání, které je použité u výpočtů 
+        v kapitole \ref{s:postavení}, musí se nastavit odpovídající orientace a posunutí. 
+        První deltabot je pouze otočený o $180^\circ$ a~druhý je pouze posunutý o $400\ mm$.
+
+        Protože Automation Studio a Scene Viewer používají stejné modely robotiky a pohybu,
+        lze z nastavené konfigurace přímo vygenerovat základní model pro 3D simulaci přímo
+        z PLC. V objektové hierarchii lze zadat úložiště, kam se vygenerovaná simulace 
+        uloží. Vytvořená simulace se tedy uloží do úložiště simulovaného PLC na počítači,
+        jak je popsané v kapitole \ref{s:prog_ob}.
