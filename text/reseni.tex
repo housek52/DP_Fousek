@@ -337,7 +337,7 @@
     osy je \texttt{0}. Pro bod připojení ramene k efektoru bude hodnota vzdálenosti 
     \texttt{1}. Výpočet vzdálenosti bodu od roviny procházející jezdcem pak je:
     \begin{equation}
-        t = \frac{(M-B_{jzd})\cdot \vec{v}}{||\vec{v}||^2}
+        d = \frac{(M-B_{jzd})\cdot \vec{v}}{||\vec{v}||^2}
         \label{eq:vzd_rovin}
     \end{equation}
     kde:
@@ -352,21 +352,21 @@
     rovinu. Posledním krokem je vypočítání vzdálenosti bodů od spojnice deltabotu. Pro
     každý bod se tedy vypočítá vzdálenost od přímky:
     \begin{equation}
-        d = \sqrt{[x-(B_{Xjzd}+t\cdot v_x)]^2+[y-(B_{Yjzd}+t\cdot v_y)]^2+[z-(B_{Zjzd}+t\cdot v_z)]^2}
+        t = \sqrt{[x-(B_{Xjzd}+d\cdot v_x)]^2+[y-(B_{Yjzd}+d\cdot v_y)]^2+[z-(B_{Zjzd}+d\cdot v_z)]^2}
     \end{equation}
     kde:
     \begin{itemize}
         \item []$x$, $y$, $z$ - souřadnice bodu, pro který se počítá vzdálenost
         \item []$B_{Xjzd}$, $B_{Yjzd}$, $B_{Zjzd}$ - souřadnice jezdce
-        \item []$t$ - vzdálenost roviny kolmé ke spojnici
-        \item []$v_x$, $v_y$, $v_z$ - směrnice spojnice konstrukce
+        \item []$d$ - vzdálenost roviny kolmé k rameni
+        \item []$v_x$, $v_y$, $v_z$ - směrnice ramene deltabota
     \end{itemize}
     \vspace{1em}
-    Výpočtem $(B+t\cdot v)$ se získá posunutí z pozice jezdce po spojnici. Pokud je 
-    vzdálenost \texttt{d} rovna \texttt{0}, znamená to, že bod na spojnici leží. Pro 
+    Výpočtem $(B+d\cdot v)$ se získá posunutí z pozice jezdce po rameni. Pokud je 
+    vzdálenost \texttt{t} rovna \texttt{0}, znamená to, že bod leží na rameni. Pro 
     bezpečnou ochrannou oblast okolo se dodá práh vzdálenosti od spojnice. V simulaci 
     byla použita ochranná vrstva o~poloměru \texttt{3 cm}. Tato hodnota je třeba nastavit
-    podle reálného rozměru spojnic deltabotu.
+    podle reálného rozměru ramen deltabotu.
 
     Pro detekci kolize robotů se musí vytvořit ochranná oblast kolem všech třech spojnic
     deltabotu, a zároveň pro oba deltaboty. Prostor oblasti obsazený jedním deltabotem se 
@@ -380,7 +380,8 @@
 
     Ve srovnání s předchozí metodou se sice výpočet může zdát jednodušší. Pro~samotnou
     detekci kolize však stačí pouze výpočet jedné elipsy.
-
+    % optimalizace do jednoho pole?
+    
     \begin{figure}[!ht]
             \centering
             \includegraphics[width=1\linewidth]{obrazky/M2.pdf}
@@ -389,10 +390,28 @@
     \end{figure}
     
     % Pokud bude spásný nápad XDD
-    % \section{Predikce pohybu}
+    % Look-Ahead - vyčtení gcode a zjištění kolize v budoucím bodě?
+    \section{Kontrola pozice z G-Code}
     % nebo jiný název
     % \section{Vzdálenost koncových bodů s vektorem pohybu}
 
+    Možností jak lze detekci použít při pohybu je kontrolovat pozice podle daného
+    pohybového programu. Funkční blok robotického systému ukazuje pět řádků vybraného
+    G-Code. Dvě předešlé, aktuální a dvě následující instrukce pohybu. 
+    
+    %Napsat nějak že v bakalářce byl použit zápis pohybu v ST a ten umožnil pohyb s předdefinovanými body
+    Pro použité pohybové programy však v rámci bakalářské práce nebyl použit standardní
+    G-Code. PLC umožňuje použít ekvivalent G-Code napsaný ve strukturovaným textu 
+    (dále ST). Ten umožňoval pro instrukce pohybu používat proměnné definované buď na 
+    začátku pohybového programu, nebo v paměti PLC. Načtené řádky instrukcí ve funkčním
+    bloku deltabotu pak nevypíšou souřadnice pozice, ale~pouze název proměnné. Díky tomu
+    může vzniknout problém s nejednoznačným definováním bodů, kdy není jisté kde hledat 
+    správné souřadnice. 
+
+
+    % Přepis ST do G-Code
+
+    % Program v C pro čtení G-Code
 
 
 
