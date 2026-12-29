@@ -406,12 +406,61 @@
     začátku pohybového programu, nebo v paměti PLC. Načtené řádky instrukcí ve funkčním
     bloku deltabotu pak nevypíšou souřadnice pozice, ale~pouze název proměnné. Díky tomu
     může vzniknout problém s nejednoznačným definováním bodů, kdy není jisté kde hledat 
-    správné souřadnice. Výhodnější proto bude použití standardního G-Code.
+    správné souřadnice. Výhodnější proto je nepoužívat uložené konstanty, ale pozici napsat
+    přímo v příkazu. Zároveň je vhodné použití standardního G-Code místo programu v ST. 
+    G-Code má jednodušší zápis a obecným standardem. 
 
     % Přepis ST do G-Code
+    V pohybovém programu napsaném v ST jsou použity příkazy \texttt{MoveJ, MoveL, 
+    MoveCWRadius, Feedrate} a \texttt{WaitTime}. Příkazy \texttt{MoveJ} a \texttt{MoveL}
+    jsou pro DeltaBota zaměnitelné, protože je výsledný pohyb DeltaBota stejný. Proto se použije
+    převod na G-Code:
+    \begin{table}[!ht]
+        \centering
+        \begin{tabular}{|c|c|} \hline
+            ST & G-Code \\ \hline
+            MoveL           & G01       \\ \hline
+            MoveCWRadius    & G02 XYZ R \\ \hline
+            Feedrate        & F         \\ \hline
+            WaitTime        & G04       \\ \hline
+        \end{tabular}
+        \caption{Převod ST na G-Code}
+        \label{tab:gcode}
+    \end{table}
+
+    Původní pohybový program napsaný v ST vypadal takto:
+    \begin{lstlisting}
+VAR_CONSTANT
+    L0 : McPointType := (Pos:=(X:=100, Y:=0, Z:=200));
+    L1 : McPointType := (Pos:=(X:=100, Y:=0, Z:=150));
+    P0 : McPointType := (Pos:=(X:=-100, Y:=0, Z:=200));
+END_VAR
+
+PROGRAM _MAIN
+    Feedrate(6000);
+    WaitTime(1);
+    MoveL(L0);
+    MoveL(L1);
+    MoveL(L0);
+    WaitTime(2);
+    MoveL(P0);
+END_PROGRAM
+    \end{lstlisting}
+    
+    Jeho přepis do G-Code pak vypadá následovně.
+    \begin{lstlisting}
+F6000
+G04 1
+G01 X100 Y0 Z200
+G01 X100 Y0 Z150
+G01 X100 Y0 Z200
+G04 2
+G01 X-100 Y0 Z200
+    \end{lstlisting}
+
     % Pro ověření správnosti funkce 
 
-    % Program v C pro čtení G-Code
+    % Program v C++ pro čtení G-Code
 
 
 
