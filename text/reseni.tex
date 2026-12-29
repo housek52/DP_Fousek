@@ -408,34 +408,35 @@
     může vzniknout problém s nejednoznačným definováním bodů, kdy není jisté kde hledat 
     správné souřadnice. Výhodnější proto je nepoužívat uložené konstanty, ale pozici napsat
     přímo v příkazu. Zároveň je vhodné použití standardního G-Code místo programu v ST. 
-    G-Code má jednodušší zápis a obecným standardem. 
+    G-Code má jednodušší zápis a obecným standardem. Pro převod se použije tabulka přehledu 
+    ekvivalentních příkazů G-Code se zápisem v ST \cite{gcode-st}.
 
     % Přepis ST do G-Code
-    V pohybovém programu napsaném v ST jsou použity příkazy \texttt{MoveJ, MoveL, 
-    MoveCWRadius, Feedrate} a \texttt{WaitTime}. Příkazy \texttt{MoveJ} a \texttt{MoveL}
-    jsou pro DeltaBota zaměnitelné, protože je výsledný pohyb DeltaBota stejný. Proto se použije
-    převod na G-Code:
-    \begin{table}[!ht]
-        \centering
-        \begin{tabular}{|c|c|} \hline
-            ST & G-Code \\ \hline
-            MoveL           & G01       \\ \hline
-            MoveCWRadius    & G02 XYZ R \\ \hline
-            Feedrate        & F         \\ \hline
-            WaitTime        & G04       \\ \hline
-        \end{tabular}
-        \caption{Převod ST na G-Code}
-        \label{tab:gcode}
-    \end{table}
-
-    Původní pohybový program napsaný v ST vypadal takto:
-    \begin{lstlisting}
+%    V pohybovém programu napsaném v ST jsou použity příkazy \texttt{MoveJ, MoveL, 
+%    MoveCWRadius, Feedrate} a \texttt{WaitTime}. Příkazy \texttt{MoveJ} a \texttt{MoveL}
+%    jsou pro DeltaBota zaměnitelné, protože je výsledný pohyb DeltaBota stejný. 
+%    Proto se použije převod na G-Code:
+%    \begin{comment}
+%    \begin{table}[!ht]
+%        \centering
+%        \begin{tabular}{|l|l|} \hline
+%            ST & G-Code \\ \hline
+%            MoveL           & G01       \\ \hline
+%            MoveCWRadius    & G02 XYZ R \\ \hline
+%            Feedrate        & F         \\ \hline
+%            WaitTime        & G04       \\ \hline
+%        \end{tabular}
+%        \caption{Převod ST na G-Code}
+%        \label{tab:gcode}
+%    \end{table}
+%    \end{comment}
+%    Původní pohybový program napsaný v ST vypadal takto:
+    \begin{lstlisting}[caption={Původní pohybový program v jazyce ST}, label={lst:st_pohyb}, captionpos=b, float=htbp]
 VAR_CONSTANT
     L0 : McPointType := (Pos:=(X:=100, Y:=0, Z:=200));
     L1 : McPointType := (Pos:=(X:=100, Y:=0, Z:=150));
     P0 : McPointType := (Pos:=(X:=-100, Y:=0, Z:=200));
 END_VAR
-
 PROGRAM _MAIN
     Feedrate(6000);
     WaitTime(1);
@@ -446,9 +447,9 @@ PROGRAM _MAIN
     MoveL(P0);
 END_PROGRAM
     \end{lstlisting}
-    
-    Jeho přepis do G-Code pak vypadá následovně.
-    \begin{lstlisting}
+    \FloatBarrier
+%    Jeho přepis do G-Code pak vypadá následovně.
+    \begin{lstlisting}[caption={Pohybový program v G-Code}, label={lst:gcode_pohyb}, captionpos=b, float=htbp]
 F6000
 G04 1
 G01 X100 Y0 Z200
@@ -458,7 +459,18 @@ G04 2
 G01 X-100 Y0 Z200
     \end{lstlisting}
 
-    % Pro ověření správnosti funkce 
+    Z pohybového programu zapsaného v G-Code lze vidět snadné čtení
+    příkazů. Jednotlivé části jsou oddělené mezerou. Díky tomu lze snadno 
+    zjistit jednotlivé souřadnice žádané pozice. První příkaz pak definuje 
+    typ instrukce. Příkaz \texttt{F} určí rychlost pohybu. Příkazy \texttt{G}
+    pak určují typ pohybu, čekání a další funkce.
+
+    Pro detekce kolize pohybu nejsou tedy potřeba příkazy pro zadání rychlosti nebo čekání.
+    Je tedy nejprve nutné zjistit, zda se jedná o příkaz pohybu. Používané příkazy v základních
+    pohybových programech jsou: Pohyb po přímce \texttt{G01}, Pohyb po kružnici v záporném směru
+    \texttt{G02} a v kladném směru \texttt{G03}.
+
+    
 
     % Program v C++ pro čtení G-Code
 
