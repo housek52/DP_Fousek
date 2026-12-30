@@ -470,10 +470,37 @@ G01 X-100 Y0 Z200
     pohybových programech jsou: Pohyb po přímce \texttt{G01}, Pohyb po kružnici v záporném směru
     \texttt{G02} a v kladném směru \texttt{G03}.
 
-    
+    Pro jednoduchost lze uvažovat pro pohyb pouze příkaz G01. Často se při pohybu po kružnici
+    pohyb rozdělí na mnoho malých lineárních pohybů, a tedy se vyloučí potřeba příkazů \texttt{G02}
+    a \texttt{G03} použitím pouze příkazu \texttt{G01}. Tento princip se používá u~3D~tiskáren.
 
     % Program v C++ pro čtení G-Code
+    \subsection{Čtení G-Code pohybového programu}
+    Pro čtení instrukce G-Code pro aktuální pohyb (případně i následující instrukce) lze využít
+    možnost PLC napsat program v jazyce C++. Výhodné je použití standardních knihoven pro práci
+    s řetězci. Použití řetězců je však lokálně omezeno. To~znamená, že proměnné typu
+    \texttt{std::string} nelze vytvořit v listu proměnných jako standardně u normálních proměnných
+    pro PLC používaných v Ladder Diagramu nebo třeba Strukturovaném Textu. Pokud je třeba použít
+    v globálním prostoru, je~třeba převést na typ \texttt{STRING} vytvořený v listu proměnných. 
 
+    Z výpisu \ref{lst:gcode_pohyb} G-Code lze vidět, co je třeba pro zjištění žádané pozice.
+    Prvním podstatným je příkaz \texttt{G}. Pokud se nejedná po příkaz pro pohyb na pozici, lze
+    příkaz pro v rámci detekce kolize ignorovat. Proto je třeba oddělit příkaz od zbytku kódu.
+    Pro oddělení jednotlivých částí G-Code lze využít toho že jsou odděleny mezerou.
+    
+    Pro získání instrukce G-Code do typu \texttt{std::string} pro práci v C++ je třeba nejdříve 
+    potřeba vyčíst ji z funkčního bloku deltabota. Celý řádek instrukce a jeho případné části 
+    budou tedy uloženy v typu \texttt{std::string}. Pozice pro rozdělení řádku na jednotlivé části
+    pak potřebuje datový typ \texttt{std::string::size\_type}.
+
+    Prvním krokem je tedy nalezení první mezery z leva. Pokud není nalezena žádná mezera znamená
+    to, že se nejedná o příkaz pohybu, ale například úprava rychlosti pohybu. To, že řádek 
+    obsahuje mezeru ale neznamená, že se jedná o příkaz pohybu. Zjistíme tedy, zda první část 
+    odpovídá příkazu \texttt{G01}. Pokud ano, znamená to, že~zbytek řádku obsahuje souřadnice.   
+
+    Jelikož zbytek řádku příkazu pro pohyb jsou souřadnice \texttt{X}, \texttt{Y} a \texttt{Z}
+    oddělené mezerou, lze jej rozdelit do samostatných proměnných. Standardem je souřadnice
+    zapsat v~pořadí X Y Z, ale také je možné pořadí souřadnic měnit a nebo souřadnici vynechat.
 
 
 
