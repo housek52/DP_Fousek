@@ -597,6 +597,13 @@ if(!z.empty())
 \end{lstlisting}
 
     Pro samotnou práci s žádanou pozicí je pak potřeba převést \texttt{string} na číslo. 
+    Pro~detekci kolizí lze považovat přesnost na milimetr za dostatečnou vzhledem k~přidané
+    bezpečné oblasti okolo deltabota. Proto lze použít převod \texttt{string to int}.
+    Pro~převod řetězce na číslo je nutné, aby řetězec nebyl prázdný a obsahoval pouze čísla.
+    Pokud tyto podmínky nejsou splněny nebo jejich výskyt není ošetřen, vyhodí program
+    kritickou chybu přístupu do paměti a PLC spadne do servisního režimu.
+
+    % čtení přímých příkazů pro pohyb na polohu
 
 
 
