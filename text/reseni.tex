@@ -500,9 +500,103 @@ G01 X-100 Y0 Z200
 
     Jelikož zbytek řádku příkazu pro pohyb jsou souřadnice \texttt{X}, \texttt{Y} a \texttt{Z}
     oddělené mezerou, lze jej rozdelit do samostatných proměnných. Standardem je souřadnice
-    zapsat v~pořadí X Y Z, ale také je možné pořadí souřadnic měnit a nebo souřadnici vynechat.
+    zapsat v~pořadí X Y Z. Naivním způsobem lze tady pozici postupně rozdělit a popořadě uložit 
+    jednotlivým souřadnicím.
+
+    G-Code však umožňuje pořadí souřadnic zaměnit nebo lze jednotlivé souřadnice úplně vynechat.
+    Vhodnějším způsobem je proto detekovat první znak, který souřadnici označuje.
+
+    \begin{lstlisting}[style=cppStyle, caption={Definice proměných typu string v C++}, label={lst:cpp_def}]
+// Precteni radku G-Code
+std::string currentLine = 
+    DA1.Info.Program.ProgramMonitor.BlockMonitor.Current;
+
+// Nalezeni prvni mezery
+std::string::size_type pM = currentLine.find(" ");
+\end{lstlisting}
+
+    Pro kód v C++ je tedy prvně nutné definovat lokální proměnné string, jak je vidět ve výpisu
+    \ref{lst:cpp_def}. Stejným způsobem je třeba nadefinovat i zbylé proměnné pro uložení 
+    jednotlivých částí souřadnice, pozice mezery mizi nimi a podobnými pomocnými prvky.
+    Prvním krokem je zjištění první mezery. To se provede přímo při definici proměnné
+    \texttt{pM}. Pokud řádek obsahuje mezeru má smysl pokračovat.
+
+    \begin{lstlisting}[style=cppStyle, caption={Určení příhazu pohybu}, label={lst:cpp_G01?}]
+if(pM != std::string::npos){
+    G_str = currentLine.substr(0, pM);
+    if(G_str == "G01"){
+        // Uloz zbytek do samostatneho stringu
+        posStr=currentLine.substr(pM+1,currentLine.size()-(pM+1));
+        // Najdi prvni mezeru mezi souradnicemi
+        m = posStr.find(" ");
+        ...
+    }
+    ...
+}
+\end{lstlisting}
+
+    Po nalezení mezery je nutné zkontrolovat o jaký příkaz se jedná. Jelikož je pro~tento účel
+    podstatný příkaz \texttt{G01}, porovná se část řetězce před mezerou s tímto požadavkem.
+    Jiné příkazy lze v tento moment ignorovat. Následně je třeba zjistit s G-Code souřadnice
+    žádané pozice. Znovu lze využít najití mezery. Proto se nejprve řetězec ořízne od první 
+    mezery dál a až pak se hledá další mezera.
+    
+    \newpage
+    \begin{lstlisting}[style=cppStyle, caption={Najití souřadnice}, label={lst:cpp_pos}]
+if(m != std::string::npos){
+    pos1 = posStr.substr(0, m);
+    posStr = posStr.substr(m+1, posStr.size() - (m+1));
+    m = posStr.find(" ");
+    if(m != std::string::npos){ /* pos2 -> pos3 */}
+    else{/*pos2*/}
+}
+else{
+    pos1 = posStr;
+    pos2.clear();
+    pos3.clear();
+}
+\end{lstlisting}
+
+    Pokud se najde mezera, znamená to, že se mění poloha ve více osách. Proto se stejným způsobem
+    řetězec znovu rozdělí a najdou se zbylé souřadnice. Kontrola mezery je třeba udělat maximálně
+    třikrát. Po poslední souřadnici může následovat i doplňující instrukce upravující například
+    rychlost, nebo u například u 3D tiskáren je typický příkaz pro extruder. Proto nelze pro třetí
+    souřadnici použít jednoduchý předpoklad, že lze použít celý zbytek řetězce. 
+    
+    Pokud se však v kterémkoliv kroku hledání souřadnic stane, že již řetězec neobsahuje mezeru,
+    znamená to, že již příkaz neobsahuje další elementy, a tedy lze celá část řetězce uložit do
+    hledané souřadnice. Toho lze využít i na základě znalosti toho, že pokud je zavolán příkaz
+    \texttt{G01}, musí obsahovat alespoň jednu informaci o žádané souřadnici. V případě, že se
+    takto nalezne konec řetězce, nemá hledání dalších souřadnicí již smysl a lze do nich tedy
+    zapsat prázdnou hodnotu.
+
+    \begin{lstlisting}[style=cppStyle, caption={Přiřazení ke správné souřadnici}, label={lst:cpp_xyz}]
+if(!pos1.empty()){
+    if(pos1.substr(0,1)=="X")
+        x = pos1.substr(1, pos1.size()-1);
+    else if(pos1.substr(0,1)=="Y")
+        y = pos1.substr(1, pos1.size()-1);
+    else if(pos1.substr(0,1)=="Z")
+        z = pos1.substr(1, pos1.size()-1);
+}
+\end{lstlisting}
+
+    Jelikož pořadí souřadnic v G-Code nemusí být ve standardním pořadí nebo může některá 
+    souřadnice chybět, je důležité zkontrolovat která uložená část řetězce obsahuje kterou 
+    souřadnici. Proto je třeba zkontrolovat první znak v řetězci. Ten souřadnici jednoznačně
+    identifikuje.
 
 
+    \begin{lstlisting}[style=cppStyle, caption={Přiřazení ke správné souřadnici}, label={lst:cpp_xyz}]
+if(!x.empty())
+    posXYZ[0] = std::stoi(x);
+if(!y.empty())
+    posXYZ[1] = std::stoi(y);
+if(!z.empty())
+    posXYZ[2] = std::stoi(z);
+\end{lstlisting}
+
+    Pro samotnou práci s žádanou pozicí je pak potřeba převést \texttt{string} na číslo. 
 
 
 

@@ -62,7 +62,7 @@
     tabsize=2,			% definice velikosti tabulátoru
     inputencoding=utf8,         % pro soubory uložené v kódování UTF-8
 		columns=fixed,  %fixed nebo flexible,
-		fontadjust=true %licovani sloupcu
+		fontadjust=true, %licovani sloupcu
     extendedchars=true,
     literate=%  definice symbolů s diakritikou
     {á}{{\'a}}1
@@ -95,6 +95,42 @@
     {Ů}{{\r{U}}}1
     {Ý}{{\'Y}}1
     {Ž}{{\v{Z}}}1
+}
+
+\usepackage{xcolor} % přidej jen pokud ho šablona už nenačítá
+
+% Tlumené barvy vhodné i pro tisk (čitelnější než křiklavá pure green/blue)
+\definecolor{cppComment}{RGB}{0, 128, 0}    % tmavě zelená (komentáře)
+\definecolor{cppKeyword}{RGB}{0, 0, 190}    % modrá (klíčová slova C++)
+\definecolor{cppType}{RGB}{0, 128, 128}     % tyrkysová (typy ze std::)
+\definecolor{cppString}{RGB}{163, 21, 21}   % tmavě červená (řetězce)
+\definecolor{cppBg}{RGB}{248, 248, 248}     % jemně šedé pozadí
+\definecolor{cppFrame}{RGB}{210, 210, 210}  % rámeček
+\definecolor{cppNum}{RGB}{130, 130, 130}    % čísla řádků
+
+\lstdefinestyle{cppStyle}{
+  language=C++,
+  basicstyle=\ttfamily,
+  columns=fullflexible,                     % přirozenější mezery mezi znaky
+  keepspaces=true,                          % zachová odsazení u fullflexible
+  showstringspaces=false,                   % odstraní značku „␣“ uvnitř "..."
+  commentstyle=\color{cppComment}\upshape,  % zelená BEZ kurzívy (zachová \ttfamily)
+  keywordstyle=\color{cppKeyword}\bfseries, % klíčová slova (if, else, return, void...)
+  stringstyle=\color{cppString},            % řetězce v uvozovkách
+  % Zvýraznění typů z knihovny STL (běžný režim C++ v listings je nezná)
+  emph={std, string, size_type, npos},
+  emphstyle=\color{cppType},
+  % Rámeček, pozadí a číslování řádků
+  %backgroundcolor=\color{cppBg},
+  %frame=single,
+  %rulecolor=\color{cppFrame},
+  %numbers=left,
+  %numberstyle=\tiny\color{cppNum},
+  %numbersep=8pt,
+  %xleftmargin=1.5em,                        % odsazení rámečku, ať čísla netrčí do okraje
+  %tabsize=2,
+  %breaklines=true,
+  captionpos=b
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
