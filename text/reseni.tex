@@ -603,7 +603,28 @@ if(!z.empty())
     Pokud tyto podmínky nejsou splněny nebo jejich výskyt není ošetřen, vyhodí program
     kritickou chybu přístupu do paměti a PLC spadne do servisního režimu.
 
+    Výsledný řetězec a pozice uložené jako číslo jsou uložené jako proměnné pro~PLC a lze
+    tedy číst jejich hodnotu pomocí sledování proměnných. Výsledná pozice je postupně uložena
+    do pole čísel \texttt{posXYZ}.
+
+    \begin{figure}[!ht]
+        \centering
+        \includegraphics[width=0.9\linewidth]{obrazky/watch_gcode.png}
+        \caption{Sledování proměnných PLC}
+        \label{fig:watch}
+    \end{figure}
+
+    Stejným způsobem lze číst i dva následující příkazy G-Code. Přečtené pozice lze pak využít
+    pro detekci případné kolize deltabotů. Pro samotné detekce kolizí se lze použít metody 
+    popsané výše.
+
     % čtení přímých příkazů pro pohyb na polohu
+    \subsection{Zadání příkazu pohybu přímou instrukcí}
+    Pro vykonání pohybu však vůbec nemusí být použit G-Code. Pozice lze předat přímo do bloku
+    parametrů deltabota a provést příkazy \texttt{MoveLinear} a \texttt{MoveDirect}. Tento 
+    způsob lze použít pokud je pozice vypočítána nebo jinak získána přímo na PLC, například
+    z kamery.
+
 
 
 
