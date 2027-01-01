@@ -2,4 +2,32 @@
 \phantomsection
 \addcontentsline{toc}{chapter}{Závěr}
 
-Shrnutí studentské práce.
+Hlavním úkolem semestrální práce bylo řešení možných postupů detekce kolize dvou deltabotů
+ve stejném pracovním prostoru.
+
+První popsanou metodou je vytvoření elipsy okolo konstrukce deltabotu. Elipsa se postupně 
+rozšiřuje a naklání podle polohy deltabota. Důležité je, že se elipsy vytváří od výšky efektoru
+výše. Proto je nutné určit, který efektor deltabotu je v~prostoru níže, a pro něj počítat 
+bezpečnou oblast.
+
+Druhou metodou je uložení pracovního prostoru do pole. V poly je pak uložena pozice celé 
+mechanické konstrukce. Tímto způsobem lze velmi přesně určit vznik kolize deltabotů.
+
+Lze říci, že metoda uložení pracovního prostoru je daleko přesnější. Problémem je nutnost
+vytvoření pole pro uložení prostoru, které bude velmi velké. Oproti tomu v metodě s elipsou, 
+jako bezpečnou vzdáleností stačí zjistit vzájemná pozice efektorů v ose \texttt{z}. Podle té
+pak stačí vypočítat pouze jedna elipsa a zjistit zda se koncový bod druhého deltabota nachází
+uvnitř nebo vně elipsy.
+
+V rámci práce byla rovněž provedena aktualizace deltabota v laboratoři. Vyměnilo se PLC na
+kterém robotický systém běží a program byl přepsán v nové verzi inženýrského prostředí pro 
+vývoj Automation Studio 6. Díky tomu systém běží na~nové verzi Automation Runtime, je vytvořeno
+nové HMI s pomocí šablony. Byl třeba taky vytvořit uživatele pro přístup k HMI, pokročilé
+ovládání pomocí mappCockpit a přenos souborů přes FTP server.
+
+Poslední část semestrální práce se zabývá simulovaným prostředím. Pro snadné a rychlé vytvoření
+základního modelu obsahujícího dva deltaboty je nejlepší použít program Scene Viewer. 
+Podle nastavení mechanického modelu přímo v Automation Studiu lze automaticky vytvořit simulaci
+ve Scene Viewer. Výhodou je rovněž snadné spojení reálného i simulovaného PLC se simulací,
+která se při automatickém vytvoření sama namapuje pohyblivé osy z PLC virtuálnímu modelu v 
+simulaci.

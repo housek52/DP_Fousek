@@ -614,6 +614,7 @@ if(!z.empty())
         \label{fig:watch}
     \end{figure}
 
+    % Dát až na konce???
     Stejným způsobem lze číst i dva následující příkazy G-Code. Přečtené pozice lze pak využít
     pro detekci případné kolize deltabotů. Pro samotné detekce kolizí se lze použít metody 
     popsané výše.
@@ -623,8 +624,26 @@ if(!z.empty())
     Pro vykonání pohybu však vůbec nemusí být použit G-Code. Pozice lze předat přímo do bloku
     parametrů deltabota a provést příkazy \texttt{MoveLinear} a \texttt{MoveDirect}. Tento 
     způsob lze použít pokud je pozice vypočítána nebo jinak získána přímo na PLC, například
-    z kamery.
+    z kamery. Na rozdíl od pohybového programu napsaného v G-Code je univerzálnější a dokáže 
+    reagovat na změny pozice objektů v pracovním prostoru.
 
+    \subsection{Využití detekce kolize}
+    Popsané metody detekce kolize je následně potřeba použít na robotickém systému vykonávající
+    určenou činnost. Při pohybu podle programu G-Code je známa budoucí poloha pohybu. Díky tomu
+    se lze kontrolovat pozice o několik kroků dopředu před tím, než se na ni má robot dostat.
+    Pohyb podle G-Code je vhodný na opakovaný, přesně definovaný pohyb. Pokud se pohybují dva
+    roboti s definovaným pohybem v G-Code, buď nastavit přesné časování obou robotů nebo 
+    podle detekce kolize zpomalit nebo pozastavit vykonávání pohybu, dokud je pozice obsazena 
+    druhým robotem.
+    
+    Při pohybu zadáním parametru polohy do funkčního bloku nemusí být budoucí pozice pohybu známa.
+    Při potřebě znalosti budoucí polohy v tomto případě bude nutné použít predikci pozice. 
+    Pokud má robot sledovat lineární pohyb s konstantní rychlostí, jako je třeba pohyb objektu 
+    na dopravním páse, je predikce pohybu vcelku jednoduchá.
+
+    Pro predikci pohybu lze využít dvě poslední pozice koncového bodu deltabota. Z jejich rozdílu
+    lze získat vektor pohybu. Z vektorů pohybů obou deltabotů pak lze usoudit zda by mohlo dojít
+    ke kolizi.
 
 
 
